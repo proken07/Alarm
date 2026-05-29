@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AURA - 프리미엄 알람 & 타이머</title>
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@200;300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-glows">
+    <div class="glow-orb primary"></div>
+    <div class="glow-orb secondary"></div>
+  </div>
+
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo-area">
+        <i data-lucide="compass" class="logo-icon animate-spin-slow"></i>
+        <h1>AURA</h1>
+        <span class="badge">PREMIUM</span>
+      </div>
+      <div class="header-controls">
+        <button id="notification-btn" class="icon-btn" title="알림 권한 설정">
+          <i data-lucide="bell-off"></i>
+        </button>
+        <button id="theme-toggle" class="icon-btn" title="테마 변경">
+          <i data-lucide="sun" class="sun-icon"></i>
+          <i data-lucide="moon" class="moon-icon"></i>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Grid Content -->
+    <main class="app-main">
+      <!-- Left side: Showpieces (Clocks) -->
+      <section class="visual-section card">
+        <div class="analog-clock-container">
+          <svg class="analog-clock" viewBox="0 0 200 200">
+            <defs>
+              <radialGradient id="clock-grad" cx="50%" cy="50%" r="50%">
+                <stop offset="0%" stop-color="var(--bg-glass-inner)" />
+                <stop offset="100%" stop-color="var(--bg-glass-outer)" />
+              </radialGradient>
+              <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+                <feDropShadow dx="0" dy="8" stdDeviation="12" flood-color="var(--neon-shadow)" flood-opacity="0.3" />
+              </filter>
+            </defs>
+            <!-- Clock Face -->
+            <circle class="clock-face" cx="100%" cy="100%" r="98" fill="url(#clock-grad)" stroke="var(--border-color)" stroke-width="2.5" filter="url(#shadow)" />
+            <!-- Hour ticks -->
+            <g class="ticks">
+              <line x1="100" y1="10" x2="100" y2="18" />
+              <line x1="190" y1="100" x2="182" y2="100" />
+              <line x1="100" y1="190" x2="100" y2="182" />
+              <line x1="10" y1="100" x2="18" y2="100" />
+            </g>
+            <!-- Hour Hand -->
+            <line id="hour-hand" x1="100" y1="100" x2="100" y2="52" stroke-linecap="round" />
+            <!-- Minute Hand -->
+            <line id="minute-hand" x1="100" y1="100" x2="100" y2="35" stroke-linecap="round" />
+            <!-- Second Hand -->
+            <line id="second-hand" x1="100" y1="100" x2="100" y2="28" stroke-linecap="round" />
+            <!-- Center Pin -->
+            <circle cx="100" cy="100" r="3.5" fill="var(--accent-primary)" />
+            <circle cx="100" cy="100" r="1.5" fill="#fff" />
+          </svg>
+        </div>
+
+        <div class="digital-clock-container">
+          <div id="digital-time" class="time-display">00:00:00</div>
+          <div id="digital-ampm" class="ampm-display">AM</div>
+          <div id="digital-date" class="date-display">2026년 5월 29일 금요일</div>
+        </div>
+      </section>
+
+      <!-- Right side: Control Center & Tabs -->
+      <section class="control-section">
+        <!-- Navigation Tab list -->
+        <nav class="tab-nav card">
+          <button class="tab-btn active" data-tab="tab-alarms">
+            <i data-lucide="alarm-clock"></i>
+            <span>알람</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-timer">
+            <i data-lucide="hourglass"></i>
+            <span>타이머</span>
+          </button>
+          <button class="tab-btn" data-tab="tab-stopwatch">
+            <i data-lucide="timer"></i>
+            <span>스톱워치</span>
+          </button>
+        </nav>
+
+        <!-- Tab Contents -->
+        <div class="tab-panels">
+          <!-- Alarms Panel -->
+          <div id="tab-alarms" class="tab-panel active">
+            <!-- Add Alarm Card -->
+            <div class="sub-card card alarm-creator">
+              <div class="card-header">
+                <h3><i data-lucide="plus-circle"></i> 새 알람 설정</h3>
+              </div>
+              <form id="alarm-form">
+                <div class="form-row time-inputs">
+                  <div class="time-picker-custom">
+                    <input type="number" id="alarm-hour" min="0" max="23" placeholder="10" required>
+                    <span>:</span>
+                    <input type="number" id="alarm-minute" min="0" max="59" placeholder="30" required>
+                  </div>
+                  <div class="ampm-suggestion" id="ampm-suggest">오전 10:30</div>
+                </div>
+
+                <div class="form-row label-input">
+                  <label for="alarm-label"><i data-lucide="tag"></i> 알람 이름</label>
+                  <input type="text" id="alarm-label" placeholder="예: 아침 운동, 회의 알림" maxlength="20">
+                </div>
+
+                <div class="form-row repeat-days">
+                  <label><i data-lucide="calendar"></i> 반복 요일</label>
+                  <div class="days-chips">
+                    <label class="day-chip"><input type="checkbox" value="0"><span>일</span></label>
+                    <label class="day-chip"><input type="checkbox" value="1"><span>월</span></label>
+                    <label class="day-chip"><input type="checkbox" value="2"><span>화</span></label>
+                    <label class="day-chip"><input type="checkbox" value="3"><span>수</span></label>
+                    <label class="day-chip"><input type="checkbox" value="4"><span>목</span></label>
+                    <label class="day-chip"><input type="checkbox" value="5"><span>금</span></label>
+                    <label class="day-chip"><input type="checkbox" value="6"><span>토</span></label>
+                  </div>
+                </div>
+
+                <div class="form-row sound-select">
+                  <div class="sound-row">
+                    <label for="alarm-sound"><i data-lucide="music"></i> 알람 사운드</label>
+                    <select id="alarm-sound">
+                      <option value="chime">맑은 종소리 (Chime)</option>
+                      <option value="classic">클래식 알람 (Classic)</option>
+                      <option value="echo">몽환적인 메아리 (Echo)</option>
+                      <option value="pulsing">퓨처리즘 비프 (Pulsing)</option>
+                    </select>
+                  </div>
+                  <button type="button" id="sound-test-btn" class="glass-btn btn-sm">
+                    <i data-lucide="play"></i> 테스트
+                  </button>
+                </div>
+
+                <div class="form-row volume-control">
+                  <label for="alarm-volume"><i data-lucide="volume-2"></i> 볼륨 (<span id="volume-val">80</span>%)</label>
+                  <input type="range" id="alarm-volume" min="0" max="100" value="80">
+                </div>
+
+                <button type="submit" class="accent-btn full-width">
+                  <i data-lucide="check"></i> 알람 추가하기
+                </button>
+              </form>
+            </div>
+
+            <!-- Alarm List -->
+            <div class="alarm-list-container">
+              <div class="list-header">
+                <h3>설정된 알람 (<span id="alarm-count">0</span>)</h3>
+              </div>
+              <div id="alarm-list" class="alarm-items-list">
+                <!-- Alarm item placeholder (handled by JS) -->
+                <div class="no-items">
+                  <i data-lucide="info"></i>
+                  <p>등록된 알람이 없습니다.<br>새로운 알람을 추가해 보세요.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Timer Panel -->
+          <div id="tab-timer" class="tab-panel">
+            <div class="timer-wrapper card">
+              <!-- Visual circular progress bar -->
+              <div class="timer-display-circle">
+                <svg class="progress-ring" width="220" height="220">
+                  <circle class="progress-ring-bg" cx="110" cy="110" r="100" />
+                  <circle class="progress-ring-bar" cx="110" cy="110" r="100" />
+                </svg>
+                <div class="timer-time-text" id="timer-display">00:00:00</div>
+              </div>
+
+              <!-- Setup Mode Inputs -->
+              <div class="timer-setup" id="timer-setup">
+                <div class="setup-field">
+                  <input type="number" id="timer-h" min="0" max="23" value="0">
+                  <label>시간</label>
+                </div>
+                <span>:</span>
+                <div class="setup-field">
+                  <input type="number" id="timer-m" min="0" max="59" value="10">
+                  <label>분</label>
+                </div>
+                <span>:</span>
+                <div class="setup-field">
+                  <input type="number" id="timer-s" min="0" max="59" value="0">
+                  <label>초</label>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="timer-controls">
+                <button id="timer-start" class="accent-btn circle-btn" title="시작">
+                  <i data-lucide="play"></i>
+                </button>
+                <button id="timer-pause" class="glass-btn circle-btn hide" title="일시정지">
+                  <i data-lucide="pause"></i>
+                </button>
+                <button id="timer-reset" class="glass-btn circle-btn" title="리셋">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stopwatch Panel -->
+          <div id="tab-stopwatch" class="tab-panel">
+            <div class="stopwatch-wrapper card">
+              <div class="stopwatch-display">
+                <span id="sw-main">00:00:00</span>
+                <span id="sw-ms">.00</span>
+              </div>
+
+              <!-- Controls -->
+              <div class="stopwatch-controls">
+                <button id="sw-start" class="accent-btn circle-btn" title="시작">
+                  <i data-lucide="play"></i>
+                </button>
+                <button id="sw-pause" class="glass-btn circle-btn hide" title="일시정지">
+                  <i data-lucide="pause"></i>
+                </button>
+                <button id="sw-lap" class="glass-btn circle-btn" title="랩 타임" disabled>
+                  <i data-lucide="flag"></i>
+                </button>
+                <button id="sw-reset" class="glass-btn circle-btn" title="리셋">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+              </div>
+
+              <!-- Lap Times -->
+              <div class="lap-times-container">
+                <div class="lap-header">
+                  <h3>랩 기록</h3>
+                  <button id="sw-clear-laps" class="text-btn hide">모두 삭제</button>
+                </div>
+                <div class="lap-list-wrapper">
+                  <table class="lap-table">
+                    <thead>
+                      <tr>
+                        <th>번호</th>
+                        <th>랩 타임</th>
+                        <th>누적 시간</th>
+                      </tr>
+                    </thead>
+                    <tbody id="lap-list-body">
+                      <!-- Laps added by JS -->
+                    </tbody>
+                  </table>
+                  <div class="no-laps" id="no-laps-info">
+                    <i data-lucide="flag"></i>
+                    <p>기록된 랩 타임이 없습니다.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Alarm Overlay Modal -->
+  <div id="alarm-overlay" class="alarm-overlay hide">
+    <div class="overlay-glow"></div>
+    <div class="alarm-modal card">
+      <div class="modal-glow-border"></div>
+      <div class="alarm-icon-container">
+        <i data-lucide="alarm-clock" class="ringing-icon"></i>
+      </div>
+      <h2 id="modal-alarm-time">10:30</h2>
+      <h3 id="modal-alarm-label">아침 운동 시간!</h3>
+      <div class="modal-buttons">
+        <button id="alarm-dismiss" class="accent-btn"><i data-lucide="x"></i> 알람 끄기</button>
+        <button id="alarm-snooze" class="glass-btn"><i data-lucide="snooze"></i> 5분 뒤 다시 (스누즈)</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+  <script>
+    // Initialize Lucide Icons
+    lucide.createIcons();
+  </script>
+</body>
+</html>
